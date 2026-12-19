@@ -5,3 +5,4 @@ __pycache__/
 evidence/
 *.tar
 *.tar.gz
+dist/

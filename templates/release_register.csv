@@ -1,1 +1,4 @@
 release,git_commit,image_id,configuration,gate_status,decision,reviewer,utc_timestamp
+campus-status:1.0.0,3759c7b0096dbd53cf6808e559bc5ee48bdcc646,sha256:9c163e6ac0afb816c671ffacaa7ab3e267e0ec95490cb29b619e7d5693997f07,deploy/stable.env,PASS (0 CRITICAL; 51 HIGH),Approved for local lab only; known-good release,Yeroxachi (self-review),2026-12-19T09:24:08Z
+campus-status:1.1.0,3759c7b0096dbd53cf6808e559bc5ee48bdcc646,sha256:f3e3eb2a12e6e5d2d198010de735661eaf0f38e8e7505fd387ac9bd95fb075f7,deploy/candidate.env,PASS (0 CRITICAL; 51 HIGH),Approved for local lab only; candidate,Yeroxachi (self-review),2026-12-19T09:24:31Z
+campus-status:1.1.0,3759c7b0096dbd53cf6808e559bc5ee48bdcc646,sha256:f3e3eb2a12e6e5d2d198010de735661eaf0f38e8e7505fd387ac9bd95fb075f7,deploy/incident.env (DEMO_FAIL=1),Image gate PASS; health check FAIL,Rejected; rolled back to 1.0.0,Yeroxachi (self-review),2026-12-19T09:25:00Z

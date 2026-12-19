@@ -1,1 +1,12 @@
 evidence_id,phase,artifact,utc_timestamp,command_or_source,result,notes
+E01,01,evidence/tool-versions.txt; tests.txt; config-check.txt; compose-rendered.yml,2026-12-19T09:16Z,scripts/run_lab.sh step 01,"5/5 tests, 7/7 checks, Compose valid",Git Bash on Windows 11 used instead of WSL2
+E02,02,evidence/local_demo_transcript.txt; local_demo/project_result.html,2026-12-19,python -m scripts.local_demo,"60/80, 75%","Application-level only, no Docker"
+E03,03,evidence/git-history.txt; source-commit.txt; image-ids.txt; base-digest.txt; docs/review.md,2026-12-19T09:17Z,step 03,Two distinct image IDs,Tag v1.0.0
+E04,04,evidence/scan-*.json; sbom-*.json; gate-*.txt; trivy-version.json; templates/security_findings.csv,2026-12-19T09:22Z,step 04,"Gate PASS: 0 CRITICAL, 51 HIGH per image","SBOM: CycloneDX 1.6, 89 components"
+E05,05,.github/workflows/ci.yml; evidence/lab-transcript.txt,2026-12-19,local CI-equivalent run,Local sequence passed,Hosted GitHub Actions run not yet recorded
+E06,06,evidence/baseline*,2026-12-19T09:24:08Z,step 06,20/20,Version 1.0.0 healthy
+E07,07,evidence/candidate*; incident*; timeline.csv,2026-12-19T09:25:05Z,step 07,"Candidate 20/20; incident 0/20, HTTP 503",Deploy exit 1
+E08,08,evidence/recovery*; templates/incident_postmortem.md,2026-12-19T09:25:28Z,step 08,20/20 on 1.0.0,27 s from detection
+E09,09,evidence/project_result.html and four probe JSON files,2026-12-19T09:25Z,scripts/build_report.py,"60/80, 75%",compose-lab source
+E10,10,templates/runbook.md; docs/dashboard.md; evidence/alert-rule-check.txt,2026-12-19T09:27Z,promtool check rules,1 rule valid,Alert is a design; no Prometheus server ran
+E11,11,evidence/reproduce.json,2026-12-19T09:28:12Z,step 11,20/20 after clean redeploy,Automated self-check; images reused
