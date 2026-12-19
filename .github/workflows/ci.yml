@@ -8,28 +8,54 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Third-party actions are pinned to reviewed full commit SHAs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Unit tests and configuration gate
         run: |
-          python -m unittest discover -s tests -v
-          python scripts/check_config.py
-          docker compose config --quiet
-      - name: Build image
-        run: |
           mkdir -p evidence
-          docker build --build-arg APP_VERSION=1.0.0 -t campus-status:1.0.0 .
-          docker image inspect campus-status:1.0.0 --format '{{.Id}}' > evidence/ci-image-id.txt
-      - name: Reject critical image vulnerabilities
-        uses: aquasecurity/trivy-action@v0.36.0
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee evidence/ci-tests.txt
+          python scripts/check_config.py | tee evidence/ci-config-check.txt
+          docker compose config --quiet
+      - name: Build release images
+        run: |
+          for v in 1.0.0 1.1.0; do
+            docker build --build-arg APP_VERSION=$v -t campus-status:$v .
+            echo "campus-status:$v $(docker image inspect campus-status:$v --format '{{.Id}}')" >> evidence/ci-image-ids.txt
+          done
+      - name: SBOM for stable image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          version: v0.69.3
+          scan-type: image
+          image-ref: campus-status:1.0.0
+          format: cyclonedx
+          output: evidence/ci-sbom-1.0.0.json
+      - name: Reject critical vulnerabilities (1.0.0)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.69.3
           scan-type: image
           image-ref: campus-status:1.0.0
           format: table
-          output: evidence/ci-vulns.txt
+          output: evidence/ci-vulns-1.0.0.txt
+          severity: CRITICAL
+          exit-code: '1'
+      - name: Reject critical vulnerabilities (1.1.0)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.69.3
+          scan-type: image
+          image-ref: campus-status:1.1.0
+          format: table
+          output: evidence/ci-vulns-1.1.0.txt
           severity: CRITICAL
           exit-code: '1'
       - name: Validate disposable deployment
@@ -37,9 +63,17 @@ jobs:
           bash scripts/deploy.sh deploy/stable.env
           python scripts/probe.py --count 20 --output evidence/ci-probe.json
           docker compose logs --no-color > evidence/ci-service.log
+      - name: Rehearse failed release and rollback
+        run: |
+          bash scripts/deploy.sh deploy/candidate.env
+          if bash scripts/deploy.sh deploy/incident.env; then
+            echo "Faulty release was reported healthy"; exit 1
+          fi
+          bash scripts/deploy.sh deploy/stable.env
+          python scripts/probe.py --count 20 --output evidence/ci-rollback-probe.json
       - name: Upload evidence even on failure
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-evidence
           path: evidence/
