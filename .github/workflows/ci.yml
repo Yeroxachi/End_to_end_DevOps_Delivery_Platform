@@ -1,0 +1,49 @@
+name: Campus Status CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests and configuration gate
+        run: |
+          python -m unittest discover -s tests -v
+          python scripts/check_config.py
+          docker compose config --quiet
+      - name: Build image
+        run: |
+          mkdir -p evidence
+          docker build --build-arg APP_VERSION=1.0.0 -t campus-status:1.0.0 .
+          docker image inspect campus-status:1.0.0 --format '{{.Id}}' > evidence/ci-image-id.txt
+      - name: Reject critical image vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: campus-status:1.0.0
+          format: table
+          output: evidence/ci-vulns.txt
+          severity: CRITICAL
+          exit-code: '1'
+      - name: Validate disposable deployment
+        run: |
+          bash scripts/deploy.sh deploy/stable.env
+          python scripts/probe.py --count 20 --output evidence/ci-probe.json
+          docker compose logs --no-color > evidence/ci-service.log
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-evidence
+          path: evidence/
+          if-no-files-found: warn
+      - name: Clean up
+        if: always()
+        run: docker compose down --remove-orphans
