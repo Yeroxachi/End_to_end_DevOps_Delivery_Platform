@@ -12,7 +12,7 @@ Work was done on `feature/lab-documentation`, merged into `main` with `--no-ff` 
 
 The workflow [ci.yml](../.github/workflows/ci.yml) runs unit tests, the configuration gate, both image builds, an SBOM, CRITICAL gates, a disposable deployment with a 20-request probe, a failed-release/rollback rehearsal, and uploads evidence. Permissions are `contents: read`, checkout does not persist credentials, and actions are pinned to commit SHAs.
 
-**Status:** the evidence in this report comes from the local CI-equivalent run (`scripts/run_lab.sh`). No hosted GitHub Actions run is recorded yet.
+**Status:** hosted run on commit `d0adfa3` succeeded: [GitHub Actions run](https://github.com/Yeroxachi/End_to_end_DevOps_Delivery_Platform/actions/runs/50471334013). The measurements in this report come from the local run (`scripts/run_lab.sh`).
 
 ## 3. Container and environment automation
 | Release | Image ID |

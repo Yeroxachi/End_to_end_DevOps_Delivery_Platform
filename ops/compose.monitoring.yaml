@@ -1,0 +1,14 @@
+# Optional overlay for the alert drill:
+#   docker compose -f compose.yaml -f ops/compose.monitoring.yaml up -d
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./ops/alert-example.yml:/etc/prometheus/rules/alert-example.yml:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
