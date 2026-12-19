@@ -8,5 +8,6 @@ E06,06,evidence/baseline*,2026-12-19T09:24:08Z,step 06,20/20,Version 1.0.0 healt
 E07,07,evidence/candidate*; incident*; timeline.csv,2026-12-19T09:25:05Z,step 07,"Candidate 20/20; incident 0/20, HTTP 503",Deploy exit 1
 E08,08,evidence/recovery*; templates/incident_postmortem.md,2026-12-19T09:25:28Z,step 08,20/20 on 1.0.0,27 s from detection
 E09,09,evidence/project_result.html and four probe JSON files,2026-12-19T09:25Z,scripts/build_report.py,"60/80, 75%",compose-lab source
-E10,10,templates/runbook.md; docs/dashboard.md; evidence/alert-rule-check.txt,2026-12-19T09:27Z,promtool check rules,1 rule valid,Alert is a design; no Prometheus server ran
+E10,10,templates/runbook.md; docs/dashboard.md; evidence/alert-rule-check.txt,2026-12-19T09:27Z,promtool check rules,1 rule valid,Alert fired in a later drill (E12)
 E11,11,evidence/reproduce.json,2026-12-19T09:28:12Z,step 11,20/20 after clean redeploy,Automated self-check; images reused
+E12,10,evidence/monitoring/,2026-12-19T09:39:50Z,scripts/monitoring_drill.sh,CampusApiErrorRatioHigh firing,Separate drill; recovery 20/20

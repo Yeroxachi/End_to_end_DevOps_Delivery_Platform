@@ -1,6 +1,6 @@
 # Operational dashboard and alert design
 
-This is a design. No Prometheus or Grafana server was run; only the rule syntax was validated with `promtool check rules` (1 rule found).
+The alert rule was tested with a live Prometheus 3.5.0 during a second, separate incident drill (`scripts/monitoring_drill.sh`): injection 09:38:05Z, condition active 09:38:41Z, alert seen firing 09:39:50Z, ratio 77%. Evidence: `evidence/monitoring/`. The dashboard panels below are still a design; no Grafana was run.
 
 | Panel | Source | Threshold |
 | --- | --- | --- |

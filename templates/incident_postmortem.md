@@ -4,7 +4,7 @@
 
 **Impact (observed):** `/api/status` returned HTTP 503 for all 20 probe requests (availability 0%, target 95%). `/healthz` returned 503 and Compose reported the container `unhealthy`. Local lab only; no real users.
 
-**Detection and first alert (UTC):** 2026-12-19T09:25:00Z, when `docker compose up --wait` returned exit 1 because the health check failed. No automated alerting is running.
+**Detection and first alert (UTC):** 2026-12-19T09:25:00Z, when `docker compose up --wait` returned exit 1 because the health check failed. No automated alerting was running during this incident; the alert rule was tested later in a separate drill (`evidence/monitoring/`).
 
 **Release/configuration involved:** `campus-status:1.1.0` with `deploy/incident.env` (`DEMO_FAIL=1`).
 
@@ -42,7 +42,8 @@ Trivy compares installed packages with known vulnerabilities. It does not evalua
 | Yeroxachi | Add a configuration check that rejects `DEMO_FAIL=1` in release env files (except the drill file) | 2026-12-26 | Check fails on a modified `candidate.env` |
 | Yeroxachi | Require review for changes in `deploy/` (branch protection) | 2026-12-26 | Direct push to `main` is refused |
 | Yeroxachi | Roll back automatically when `deploy.sh` health wait fails | 2027-01-09 | Drill restores 1.0.0 without manual command |
-| Yeroxachi | Run Prometheus with the alert rule and test that it fires | 2027-01-09 | Alert visible during a drill |
+| Yeroxachi | Run Prometheus with the alert rule and test that it fires (done 2026-12-19) | 2027-01-09 | Fired in the drill, `evidence/monitoring/alerts-incident.json` |
+| Yeroxachi | Deliver the alert through Alertmanager | 2027-01-09 | Notification received during a drill |
 
 ## Limitations and evidence
 One host, one instance, 20 sequential requests per batch. Evidence: `evidence/incident*`, `evidence/recovery*`, `evidence/timeline.csv`.

@@ -22,7 +22,7 @@ flowchart TD
 | `deploy/*.env` | Declarative release intent: stable, candidate, incident |
 | `scripts/probe.py` | External SLI measurement |
 | `scripts/build_report.py` | Offline results dashboard |
-| `ops/alert-example.yml` | Prometheus error-ratio rule (design; no server is running) |
+| `ops/alert-example.yml` | Prometheus error-ratio rule, tested in a drill with `ops/compose.monitoring.yaml` (not part of the default deployment) |
 
 ## Trade-offs
 

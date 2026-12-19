@@ -27,6 +27,9 @@ Expected: `healthy`, probe exit 0.
 - `GET /metrics`: `campus_api_requests_total`, `campus_api_errors_total` (reset when the container is replaced).
 - Logs: `docker compose logs --no-color`.
 
+## Monitoring (optional)
+`bash scripts/monitoring_drill.sh` runs Prometheus on `127.0.0.1:9090` and checks that `CampusApiErrorRatioHigh` fires, then removes the containers.
+
 ## Incident decision and communications
 Open an incident when the health check is unhealthy or a 20-request probe is below 95%. Record the UTC detection time, assign lead/operator/recorder, and post: impact, affected version, planned action, time of next update. Save evidence before recovery:
 ```sh

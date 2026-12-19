@@ -48,12 +48,12 @@ SLI = HTTP 200 responses / all probe requests. SLO = at least 95% per 20-request
 Detection at 09:25:00Z, recovery verified at 09:25:27Z: about 27 s for a scripted run. Root cause: `DEMO_FAIL=1`. Full timeline and actions: [incident_postmortem.md](incident_postmortem.md).
 
 ## 6. Observability and operational readiness
-Metrics and JSON logs were saved per phase (21 API requests each: 20 probes and one manual call; 21 errors only in the incident). Dashboard and alert design: [docs/dashboard.md](../docs/dashboard.md). Operations: [runbook.md](runbook.md). The service has no database, so no database backup was tested; restoring the image archive was not tested either.
+Metrics and JSON logs were saved per phase (21 API requests each: 20 probes and one manual call; 21 errors only in the incident). A separate drill ran Prometheus 3.5.0 against the service: injection 09:38:05Z, condition active 09:38:41Z, alert seen firing 09:39:50Z, ratio 77%; after rollback 20/20 probes passed. The alert needs about one minute or more by design (`for: 1m`), so it is slower than the Compose health check. Resolution of the alert was not observed, because errors stay in the 5-minute window. Dashboard and alert design: [docs/dashboard.md](../docs/dashboard.md). Operations: [runbook.md](runbook.md). The service has no database, so no database backup was tested; restoring the image archive was not tested either.
 
 ## 7. Final project result
 `evidence/project_result.html` shows the four phases and 75% aggregate availability. The known-good release is 1.0.0; after rollback the running image ID equalled the baseline ID. A clean redeploy passed 20/20.
 
 ## 8. Conclusions and limitations
-Measured: the results above. Not demonstrated: production load, redundancy, a running monitoring system, automated rollback, independent peer review. A passing scan did not prevent an outage caused by configuration, so release validation needs health checks and configuration review as well.
+Measured: the results above. Not demonstrated: production load, redundancy, permanent monitoring with alert delivery (no Alertmanager or Grafana), automated rollback, independent peer review. A passing scan did not prevent an outage caused by configuration, so release validation needs health checks and configuration review as well.
 
 **Sources and acknowledgements:** course starter code and templates (lecturer's original teaching material); Docker Compose, GitHub Actions, Trivy and Prometheus documentation; GHSA-69fq-xp46-6x23. An AI assistant was used to write the lab runner script, harden the CI workflow and draft the documentation; all measurements come from runs on the author's machine.
